@@ -14,6 +14,20 @@ public-good tool. Prepared as a candidate submission to the **UNICEF Venture Fun
 
 ---
 
+> **Deployment & honesty notice**
+>
+> - **GitHub Pages** (<https://abbantabaje.github.io/aatech-digital-safety/>) is the
+>   project's **documentation and demonstration landing page only**. It is static
+>   and **does not run the application**. The real PHP/MySQL application must be
+>   deployed to a PHP host — see
+>   [`docs/DEPLOY-FREE-HOSTING.md`](docs/DEPLOY-FREE-HOSTING.md).
+> - **AI status:** the AI integration is fully implemented, but it only activates
+>   when an API key is configured. As published, this repository runs in
+>   **rule-based mode** and says so on every result. No AI output is ever
+>   fabricated.
+
+---
+
 ## Table of contents
 
 1. [What it does](#what-it-does)
@@ -81,8 +95,8 @@ transparent and verifiable.
 
 | # | Feature | Status |
 |---|---------|--------|
-| 1 | AI-powered suspicious-message analysis (genuine provider integration) | ✅ Implemented |
-| 2 | Scam and phishing detection (rule-based + AI) | ✅ Implemented |
+| 1 | Suspicious-message analysis with **genuine AI provider integration** | ✅ Code implemented — AI layer activates only when an API key is configured; the published demo runs rule-based only |
+| 2 | Scam and phishing detection (rule-based **always on**; AI adds a layer when configured) | ✅ Implemented |
 | 3 | English **and** Hausa language support (full UI + content) | ✅ Implemented |
 | 4 | Clear, plain-language explanation of each warning sign | ✅ Implemented |
 | 5 | Educational resources on digital literacy and online safety (6 bilingual lessons) | ✅ Implemented |
@@ -325,8 +339,8 @@ If the API is unreachable or the key is invalid, the app reports the error and
   HMAC-SHA-256 using the secret `IP_SALT`.
 - **Data minimisation and retention:** the schema separates metadata from raw
   content, so raw text can be pruned independently without losing statistics.
-- **Transparency:** the [privacy notice](docs/) explains plainly, in both
-  languages, what is and is not collected.
+- **Transparency:** the in-app privacy notice (route `/privacy.php`, available in
+  both English and Hausa) explains plainly what is and is not collected.
 
 > Note: this describes the technical behaviour of the code in this repository. A
 > production rollout for children must additionally follow a child-data protection
@@ -365,6 +379,12 @@ php tests/run.php Heuristics # run one group (substring match)
 The suite is dependency-free. Database integration tests **skip automatically**
 (not fail) when MySQL is unreachable.
 
+> **Automated testing vs real-world user testing.** The 74 tests above are
+> **automated software tests** run by developers against the code and a local
+> database. **No real-world user testing, field trials, classroom pilots or
+> feedback from children, teachers or partners has been carried out**, and no such
+> results are claimed anywhere in this repository.
+
 ### What is covered
 
 | Group | Focus | Tests |
@@ -382,7 +402,7 @@ The suite is dependency-free. Database integration tests **skip automatically**
 ### Actual result (real run)
 
 ```
-TOTAL: 74 passed, 0 failed, 0 skipped  (27 ms)
+TOTAL: 74 passed, 0 failed, 0 skipped  (29 ms)
 All tests passed.
 ```
 
