@@ -72,9 +72,33 @@ into `htdocs/`.
 
 ---
 
-## 4. Create `.env` on the server
+## 4. Configure: run the setup wizard (recommended — no CLI, no SQL)
 
-In `htdocs/` (next to `composer.json`) create a file named `.env`:
+Free hosts have no terminal, so the project ships a **browser setup wizard**.
+After uploading, open:
+
+```
+https://YOUR-SITE/install.php
+```
+
+Fill in the database details from step 2 (host, name, user, password) plus your
+admin username/password, and submit. The wizard then:
+
+- writes the `.env` file for you,
+- creates all seven tables,
+- loads the six bilingual lessons,
+- creates your administrator account.
+
+Leave the AI section unticked to run in honest rule-based mode.
+
+> **After the wizard succeeds, delete `public/install.php` from the server.** It
+> disables itself once installed, but deleting it is the safe final step.
+
+Then skip to [step 7](#7-verify-the-deployment).
+
+### If you prefer to configure manually
+
+Create a file named `.env` in `htdocs/` (next to `composer.json`):
 
 ```env
 APP_NAME="AATech Digital Safety and Literacy Platform"
