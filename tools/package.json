@@ -1,0 +1,13 @@
+{
+  "name": "aatech-digital-safety-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional developer tooling for the AATech Digital Safety and Literacy Platform (screenshot generator). Not required to run the application.",
+  "license": "MIT",
+  "scripts": {
+    "shots": "node screenshots.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^23.0.0"
+  }
+}

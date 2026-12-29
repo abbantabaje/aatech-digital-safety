@@ -1,0 +1,29 @@
+# Environment / secrets
+.env
+.env.local
+*.local.env
+
+# Dependencies
+/vendor/
+node_modules/
+tools/package-lock.json
+
+# Runtime / storage
+/storage/logs/*.log
+/storage/cache/*
+!/storage/logs/.gitkeep
+!/storage/cache/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Build artifacts
+/docs/screenshots/*.tmp
+coverage/
+*.sqlite
+*.sqlite3
