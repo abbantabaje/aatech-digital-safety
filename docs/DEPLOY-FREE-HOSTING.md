@@ -17,8 +17,9 @@ URL for demonstration. No paid services are required.
 **Recommendation for a UNICEF demo with zero cost and no card:** **InfinityFree**.
 
 > Note: InfinityFree (and most free hosts) do **not** provide a terminal, so the
-> CLI installer cannot run there. That is fine — you import the SQL manually
-> (step 5) and create the admin user with a ready-made SQL statement (step 6).
+> CLI installer cannot run there. That is fine — the **browser setup wizard** in
+> step 4 does everything (database, tables, seed and admin) with no terminal and
+> no SQL. The manual SQL path (steps 5–6) is only a fallback.
 
 ---
 
@@ -40,35 +41,44 @@ You will also want the **Online File Manager** (Control Panel → File Manager).
 
 ## 3. Upload the application
 
+The app expects its **code to live outside the public web root** and only the
+`public/` files to be web-accessible. On InfinityFree the public web root is the
+`htdocs/` folder, and FTP connects you to the account root **above** it.
+
 **Option A — FTP client (FileZilla etc.)**
 
-Upload the repository to the web root. On InfinityFree the web root is a folder
-named `htdocs/`.
+1. Upload the **contents of `public/`** into `htdocs/` — so you get
+   `htdocs/index.php`, `htdocs/analyze.php`, `htdocs/admin/`, `htdocs/api/`,
+   `htdocs/assets/`, `htdocs/lang.php`, `htdocs/resources.php`,
+   `htdocs/install.php`, `htdocs/.htaccess`, etc.
+2. Upload the **remaining folders** into the account root (the folder that
+   *contains* `htdocs/`): `config/`, `database/`, `lang/`, `src/`, `templates/`,
+   `storage/`, plus `composer.json`, `LICENSE` and `README.md`.
 
-Because the app expects its document root to be the `public/` folder, do this:
+The result looks like this:
 
-1. Upload the **whole project** into `htdocs/` (so `htdocs/src`, `htdocs/public`,
-   `htdocs/config`, … exist).
-2. Make `htdocs/public` the effective site root by adding this `htdocs/.htaccess`:
+```
+<account root>/
+├── htdocs/        <- contents of public/  (the only web-accessible folder)
+├── config/
+├── database/
+├── lang/
+├── src/
+├── templates/
+└── storage/
+```
 
-   ```apache
-   RewriteEngine On
-   RewriteCond %{REQUEST_URI} !^/public/
-   RewriteRule ^(.*)$ /public/$1 [L]
-   ```
-
-   (If the host blocks `RewriteRule` to a subfolder, instead upload the
-   **contents of `public/`** directly into `htdocs/` and move the other folders
-   — `src`, `templates`, `config`, `lang`, `database`, `storage`, `vendor` — one
-   level **above** `htdocs/`, then edit the `require __DIR__ . '/../src/...'`
-   lines in the `public/*.php` files to point to the new location.)
+**No file edits are required** — the application already resolves its root as the
+folder above `htdocs`. Keeping `.env`, `config/`, `src/` and `storage/` **outside**
+`htdocs/` also means your database password is never reachable from the web.
 
 **Option B — Online File Manager**
 
-Zip the project locally, upload the zip via the File Manager, and **Extract** it
-into `htdocs/`.
+Zip the project locally, upload the zip via the File Manager, **Extract** it, then
+arrange the folders as in Option A (move the `public/` contents into `htdocs/`
+and the rest one level up).
 
-> Do **not** upload your local `.env`. Create it on the server in step 4.
+> Do **not** upload your local `.env`. The wizard in step 4 creates it on the server.
 
 ---
 
@@ -98,7 +108,8 @@ Then skip to [step 7](#7-verify-the-deployment).
 
 ### If you prefer to configure manually
 
-Create a file named `.env` in `htdocs/` (next to `composer.json`):
+Create a file named `.env` in the **account root** (the folder that contains
+`htdocs/`, next to `composer.json`):
 
 ```env
 APP_NAME="AATech Digital Safety and Literacy Platform"
