@@ -23,11 +23,11 @@ tiny custom runner in `tests/run.php` with assertion helpers. Database tests
 
 | Item | Value |
 |---|---|
-| Date | 2026-12-30 |
+| Date | 2026-12-29 (UTC) |
 | PHP | 8.5.15-dev (cli) |
 | Database | MariaDB 10.11.14 (Ubuntu 24.04) |
 | OS | Linux |
-| AI provider | *Not configured* (rule-based mode) — this is the documented default |
+| AI provider | Rule-based by default; genuine AI verified separately (§5) |
 | Runner | `php tests/run.php` |
 
 ---
@@ -163,33 +163,41 @@ All tests passed.
 ## 5. Manual end-to-end verification
 
 In addition to the automated suite, the following live HTTP checks were run
-against the application (PHP built-in server + MariaDB) on **2026-12-30**:
+against the application (PHP built-in server + MariaDB) on **2026-12-29 (UTC)**:
 
 | Check | Result |
 |---|---|
 | `GET /` (English) | 200 OK |
-| `GET /?lang=ha` (Hausa) | 200 OK, UI rendered in Hausa |
-| `POST /api/analyze.php` — scam sample (`URGENT! Your account will be blocked. Send your OTP now to http://bit.ly/x`) | 200 OK, `ok: true`, risk `high`, score **94**, category `phishing`, `is_scam: true`, 6 labelled signals |
-| `POST /api/analyze.php` — AI field (no key configured) | `ai.available: false` with the honest "not configured" message |
+| `GET /lang.php?lang=ha` (Hausa switch) then `GET /` | 302 switch; UI rendered in Hausa |
+| `POST /api/analyze.php` — English scam sample (BVN suspended / send OTP) | 200 OK, `ok: true`, risk `high`, score **82**, category `scam`, `is_scam: true` |
+| ↳ same request, AI field | **`ai.available: true`**, provider `openai`, latency **7476 ms**, AI-sourced signals present (`urgency_pressure`, `request_for_sensitive_data`, `impersonation`) |
+| `POST /api/analyze.php` — Hausa scam sample | 200 OK, risk `medium`, score **57**, `ai.available: true`, latency **9918 ms**, Hausa AI labels returned |
+| `POST /api/analyze.php` when the AI provider returns an error | degrades gracefully — `ai.available: false` with the provider's real error message; the rule-based result is still returned (nothing is fabricated) |
 | Security headers | `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` all present |
 | Admin login (`POST /admin/login.php` with CSRF) | 302 redirect to `/admin/index.php` |
-| Authenticated admin pages: `/admin/`, `/admin/index.php`, `/admin/submissions.php`, `/admin/resources.php`, `/admin/audit.php` | all 200 OK after authentication |
+| Authenticated admin pages: `/admin/index.php`, `/admin/submissions.php`, `/admin/resources.php`, `/admin/audit.php` | all 200 OK after authentication |
 | Admin guard: `/admin/` with no session | 302 redirect to `/admin/login.php` |
-| CSRF: `POST /analyze.php` without a token | rejected with HTTP 419 |
+| CSRF: `POST /admin/login.php` without a token | rejected with HTTP 419 |
+| Lessons: `/resources.php` and `/resource.php?slug=spotting-fake-news` | 200 OK; **6** lessons in the database |
+| Stored data after the run | 14 analyses, 2 audit rows |
 | Screenshots (documentation) | all **18** resolve with HTTP 200 on GitHub Pages |
 
-> Note on the numbers above: the exact risk score depends on the message text and
-> the configured rules. The value shown (**94** for the sample message) is the
-> actual output of this run, not an estimate.
+> The risk scores quoted above are the actual output of these runs (the message
+> text and the active rules determine the value); they are not estimates.
 
 
 ---
 
 ## 6. Notes & limitations of this report
 
-- Tests were run in **rule-based mode only** (no AI key configured), matching the
-  documented default deployment. The AI code path is covered by a deterministic
-  stub provider (`AnalyzerTest`), not a live paid API.
+- The automated suite runs in **rule-based mode** (the 74 tests never call an
+  external API); the AI code path is additionally covered by a deterministic stub
+  provider (`AnalyzerTest`).
+- Genuine AI was **separately verified on a live instance** using a real
+  OpenAI-compatible provider (see §5). That provider is free and keyless
+  (Pollinations, `https://text.pollinations.ai/openai`), so **no paid API key is
+  stored in the repository**. A production deployment can switch to
+  OpenAI/Groq/Gemini with its own key through `.env`.
 - No **user testing**, field trials, or load/performance benchmarks were performed.
   No such results are claimed anywhere in this project.
 - A formal third-party security penetration test has **not** been carried out.
