@@ -207,7 +207,7 @@ AI result is available, and **rules-only** otherwise. Every signal keeps its
 ### 1. Get the code
 
 ```bash
-git clone https://github.com/aatech-solutions/aatech-digital-safety.git
+git clone https://github.com/abbantabaje/aatech-digital-safety.git
 cd aatech-digital-safety
 ```
 

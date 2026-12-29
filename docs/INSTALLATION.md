@@ -25,7 +25,7 @@ php -m | grep -E 'pdo_mysql|curl|mbstring|openssl'
 ## 2. Obtain the code
 
 ```bash
-git clone https://github.com/aatech-solutions/aatech-digital-safety.git
+git clone https://github.com/abbantabaje/aatech-digital-safety.git
 cd aatech-digital-safety
 ```
 
